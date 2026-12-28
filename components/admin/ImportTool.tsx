@@ -99,7 +99,7 @@ export default function ImportTool({ initialCollection }: { initialCollection: s
     <div>
       <PageHead title="Bulk import & export" desc="Add or update many items at once from a CSV (Excel, Google Sheets) or JSON file. Download the template, fill it in, and upload it here." />
 
-      <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         <div className="grid content-start gap-4 rounded-2xl border border-line bg-white p-6">
           <label className="text-sm font-medium">What are you importing?</label>
           <select className="admin-input" value={key} onChange={(e) => { setKey(e.target.value); setResult(null); }}>
@@ -130,7 +130,7 @@ export default function ImportTool({ initialCollection }: { initialCollection: s
           </div>
         </div>
 
-        <div className="grid min-w-0 content-start gap-5">
+        <div className="grid min-w-0 content-start gap-5 [&>*]:min-w-0">
           <div className="rounded-2xl border border-line bg-white p-6">
             <div className="flex flex-wrap items-center gap-3">
               <label className="cursor-pointer rounded-lg bg-ink px-4 py-2 text-sm font-medium text-paper hover:bg-cinnabar">
