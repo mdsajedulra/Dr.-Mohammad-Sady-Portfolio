@@ -1,5 +1,5 @@
 import Header from "./Header";
-import { Lang, tr, ui } from "@/lib/i18n";
+import { Lang, UIText, enabledLangs, sectionTitle, tr } from "@/lib/i18n";
 import { SectionConfig } from "@/lib/schema";
 import { Data } from "@/lib/content";
 import { IconFacebook, IconLinkedIn, IconYouTube, IconGlobe } from "@/components/icons";
@@ -10,19 +10,20 @@ export default function Shell({
   settings,
   sections,
   lang,
+  t,
   present,
   children,
 }: {
   settings: Data;
   sections: SectionConfig[];
   lang: Lang;
+  t: UIText;
   present: Set<string>;
   children: React.ReactNode;
 }) {
-  const t = ui(lang);
   const nav = sections
     .filter((s) => s.enabled && NAV_KEYS.includes(s.key) && (s.key === "about" || present.has(s.key)))
-    .map((s) => ({ href: `/#${s.key}`, label: lang === "bn" ? s.title_bn || s.title : s.title }));
+    .map((s) => ({ href: `/#${s.key}`, label: sectionTitle(s, lang) }));
 
   const socials = [
     { url: settings.facebook, icon: IconFacebook, label: "Facebook" },
@@ -37,6 +38,7 @@ export default function Shell({
         name={tr(settings, "short_name", lang) || tr(settings, "name", lang)}
         nav={nav}
         lang={lang}
+        langs={enabledLangs(settings)}
         contactLabel={t.contact}
         menuLabel={t.menu}
       />
@@ -45,11 +47,7 @@ export default function Shell({
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-14 md:grid-cols-[1fr_auto] md:px-8">
           <div>
             <p lang="zh-Hans" className="zh text-2xl tracking-[0.25em] text-ink">学而时习之，不亦说乎</p>
-            <p className="mt-2 font-serif text-lg italic text-muted">
-              {lang === "bn"
-                ? "শেখো আর নিয়মিত চর্চা করো, এতে কি আনন্দ নেই? (কনফুসিয়াস)"
-                : "To learn and practise it in due time, is that not a joy? (Confucius)"}
-            </p>
+            {lang !== "zh" ? <p className="mt-2 font-serif text-lg italic text-muted">{t.footerQuote}</p> : null}
           </div>
           <div className="flex items-end gap-3">
             {socials.map((s) => (

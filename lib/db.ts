@@ -1,5 +1,5 @@
 import mysql from "mysql2/promise";
-import { SEED_ENTRIES, SEED_SETTINGS } from "./seed";
+import { OFFICE_ADDRESS, SEED_ENTRIES, SEED_SETTINGS, ZH_DRAFT_SETTINGS, ZH_DRAFT_STATS } from "./seed";
 import { DEFAULT_SECTIONS } from "./schema";
 
 declare global {
@@ -97,6 +97,69 @@ async function setup() {
         }
       }
     }
+  }
+  await migrate(p);
+}
+
+/** One-time content updates for databases created by an earlier version. Each runs once. */
+const MIGRATIONS: { id: string; run: (p: mysql.Pool) => Promise<void> }[] = [
+  {
+    // Chinese becomes the third language: add a first Chinese draft where none exists yet.
+    id: "2026-12-28-zh-draft",
+    async run(p) {
+      const [rows] = await p.query("SELECT v FROM settings WHERE k = 'site'");
+      const site = parseJson<Record<string, unknown>>((rows as { v: unknown }[])[0]?.v, {});
+      for (const [k, v] of Object.entries(ZH_DRAFT_SETTINGS)) if (site[k] === undefined && v) site[k] = v;
+      await p.query("INSERT INTO settings (k, v) VALUES ('site', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)", [JSON.stringify(site)]);
+      const [stats] = await p.query("SELECT id, data FROM entries WHERE collection = 'stats'");
+      for (const r of stats as { id: number; data: unknown }[]) {
+        const d = parseJson<Record<string, unknown>>(r.data, {});
+        const zh = ZH_DRAFT_STATS[String(d.label || "")];
+        if (zh && d.label_zh === undefined) {
+          d.label_zh = zh;
+          await p.query("UPDATE entries SET data = ? WHERE id = ?", [JSON.stringify(d), r.id]);
+        }
+      }
+    },
+  },
+  {
+    // New office address (Dec 28, 2026) everywhere the site shows an address.
+    id: "2026-12-28-office-address",
+    async run(p) {
+      const [rows] = await p.query("SELECT v FROM settings WHERE k = 'site'");
+      const site = parseJson<Record<string, unknown>>((rows as { v: unknown }[])[0]?.v, {});
+      site.office = OFFICE_ADDRESS.en;
+      site.office_bn = OFFICE_ADDRESS.bn;
+      site.office_zh = OFFICE_ADDRESS.zh;
+      await p.query("INSERT INTO settings (k, v) VALUES ('site', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)", [JSON.stringify(site)]);
+      const [exp] = await p.query("SELECT id, data FROM entries WHERE collection = 'experience'");
+      for (const r of exp as { id: number; data: unknown }[]) {
+        const d = parseJson<Record<string, unknown>>(r.data, {});
+        if (/yidai yilu/i.test(String(d.organization || "")) && /shyamoli/i.test(String(d.location || ""))) {
+          d.location = OFFICE_ADDRESS.en;
+          d.location_bn = OFFICE_ADDRESS.bn;
+          d.location_zh = OFFICE_ADDRESS.zh;
+          await p.query("UPDATE entries SET data = ? WHERE id = ?", [JSON.stringify(d), r.id]);
+        }
+      }
+    },
+  },
+];
+
+async function migrate(p: mysql.Pool) {
+  const [rows] = await p.query("SELECT v FROM settings WHERE k = 'migrations'");
+  const done = new Set(parseJson<string[]>((rows as { v: unknown }[])[0]?.v, []));
+  let changed = false;
+  for (const m of MIGRATIONS) {
+    if (done.has(m.id)) continue;
+    await m.run(p);
+    done.add(m.id);
+    changed = true;
+  }
+  if (changed) {
+    await p.query("INSERT INTO settings (k, v) VALUES ('migrations', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)", [
+      JSON.stringify([...done]),
+    ]);
   }
 }
 

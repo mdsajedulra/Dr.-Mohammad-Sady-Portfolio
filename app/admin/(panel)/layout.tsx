@@ -19,6 +19,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         { href: "/admin", label: "Dashboard" },
         { href: "/admin/settings", label: "Profile & settings" },
         { href: "/admin/sections", label: "Sections" },
+        { href: "/admin/text", label: "Site text (3 languages)" },
         { href: "/admin/messages", label: "Messages", badge: unread },
       ],
     },

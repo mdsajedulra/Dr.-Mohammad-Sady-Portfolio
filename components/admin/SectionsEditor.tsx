@@ -45,7 +45,7 @@ export default function SectionsEditor({ initial, counts }: { initial: SectionCo
           <span>On</span>
           <span>Heading (English)</span>
           <span>Heading (Bangla)</span>
-          <span>Chinese label</span>
+          <span>Heading (Chinese)</span>
           <span>Items</span>
         </div>
         {list.map((s, i) => (

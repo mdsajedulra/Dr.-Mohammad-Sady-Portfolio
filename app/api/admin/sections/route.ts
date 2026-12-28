@@ -19,7 +19,7 @@ export async function PUT(req: Request) {
       enabled: !!s.enabled,
       title: String(s.title || d.title).slice(0, 120),
       title_bn: String(s.title_bn || "").slice(0, 120),
-      title_zh: String(s.title_zh || "").slice(0, 40),
+      title_zh: String(s.title_zh || "").slice(0, 120),
     });
   }
   for (const d of DEFAULT_SECTIONS) if (!seen.has(d.key)) list.push(d);

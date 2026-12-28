@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LANG_INFO, type Lang } from "@/lib/i18n-langs";
 
 export interface NavItem {
   href: string;
@@ -13,12 +14,15 @@ export default function Header({
   name,
   nav,
   lang,
+  langs,
   contactLabel,
   menuLabel,
 }: {
   name: string;
   nav: NavItem[];
-  lang: "en" | "bn";
+  lang: Lang;
+  /** Languages shown on the switcher, in order. */
+  langs: Lang[];
   contactLabel: string;
   menuLabel: string;
 }) {
@@ -33,7 +37,7 @@ export default function Header({
     return () => window.removeEventListener("scroll", on);
   }, []);
 
-  const langHref = (to: "en" | "bn") => `/api/lang?to=${to}&back=${encodeURIComponent(path)}`;
+  const langHref = (to: Lang) => `/api/lang?to=${to}&back=${encodeURIComponent(path)}`;
 
   return (
     <header
@@ -56,14 +60,24 @@ export default function Header({
         </nav>
 
         <div className="flex items-center gap-3">
-          <div className="flex overflow-hidden rounded-full border border-line text-xs">
-            <a href={langHref("en")} className={`px-3 py-1.5 ${lang === "en" ? "bg-ink text-paper" : "text-ink-2 hover:bg-paper-2"}`}>
-              EN
-            </a>
-            <a href={langHref("bn")} className={`px-3 py-1.5 font-bn ${lang === "bn" ? "bg-ink text-paper" : "text-ink-2 hover:bg-paper-2"}`}>
-              বাংলা
-            </a>
-          </div>
+          {langs.length > 1 ? (
+            <div className="flex overflow-hidden rounded-full border border-line text-xs" role="group" aria-label="Language">
+              {langs.map((l) => (
+                <a
+                  key={l}
+                  href={langHref(l)}
+                  hrefLang={LANG_INFO[l].htmlLang}
+                  lang={LANG_INFO[l].htmlLang}
+                  aria-current={lang === l ? "true" : undefined}
+                  className={`px-2.5 py-1.5 sm:px-3 ${l === "bn" ? "font-bn" : l === "zh" ? "zh" : ""} ${
+                    lang === l ? "bg-ink text-paper" : "text-ink-2 hover:bg-paper-2"
+                  }`}
+                >
+                  {LANG_INFO[l].label}
+                </a>
+              ))}
+            </div>
+          ) : null}
           <Link href="/#contact" className="btn btn-primary hidden !py-2 !text-sm md:inline-flex">
             {contactLabel}
           </Link>

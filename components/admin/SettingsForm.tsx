@@ -29,7 +29,7 @@ export default function SettingsForm({ initial }: { initial: Data }) {
 
   return (
     <div>
-      <PageHead title="Profile & settings" desc="Name, photo, introduction, contact details and search settings. Bangla boxes are optional; the site shows English when one is empty.">
+      <PageHead title="Profile & settings" desc="Name, photo, introduction, contact details and search settings. Bangla and Chinese boxes are optional; the site shows English when one is empty.">
         <Btn kind="primary" onClick={save} disabled={saving || !dirty}>
           {saving ? "Saving…" : dirty ? "Save changes" : "Saved"}
         </Btn>

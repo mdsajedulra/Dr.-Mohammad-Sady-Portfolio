@@ -3,7 +3,7 @@ import Shell from "@/components/site/Shell";
 import SectionTitle from "@/components/site/SectionTitle";
 import BookCover from "@/components/site/BookCover";
 import { bookSlug, getAllPublic, getSections, getSettings } from "@/lib/content";
-import { getLang, tr, ui } from "@/lib/i18n";
+import { getLang, getUi, sectionTitle, tr } from "@/lib/i18n";
 import { IconArrow } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
@@ -15,14 +15,14 @@ export async function generateMetadata() {
 
 export default async function BooksPage() {
   const [settings, sections, all, lang] = await Promise.all([getSettings(), getSections(), getAllPublic(), getLang()]);
-  const t = ui(lang);
+  const t = await getUi(lang);
   const sec = sections.find((s) => s.key === "books");
   const books = all.books || [];
   const present = new Set(Object.keys(all).filter((k) => all[k]?.length));
   return (
-    <Shell settings={settings} sections={sections} lang={lang} present={present}>
+    <Shell settings={settings} sections={sections} lang={lang} t={t} present={present}>
       <main className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24">
-        <SectionTitle title={(lang === "bn" ? sec?.title_bn : sec?.title) || "Publications"} zh={sec?.title_zh} />
+        <SectionTitle title={sectionTitle(sec, lang, "Publications")} zh={lang === "zh" ? "" : sec?.title_zh} />
         <div className="grid gap-6">
           {books.map((b, i) => (
             <Link key={b.id} href={`/books/${bookSlug(b)}`} className="card card-hover group grid items-center gap-6 p-5 sm:grid-cols-[120px_1fr_auto] md:p-6">

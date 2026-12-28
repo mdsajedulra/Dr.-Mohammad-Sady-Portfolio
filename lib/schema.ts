@@ -1,6 +1,9 @@
 // Content model for the portfolio. Every list on the site is a "collection" of entries,
-// edited from the admin panel. Fields marked `bn: true` also get an optional Bangla version
-// (`<name>_bn`); the site falls back to English when the Bangla one is empty.
+// edited from the admin panel. Fields marked `bn: true` are translatable: they also get an
+// optional Bangla (`<name>_bn`) and Chinese (`<name>_zh`) version, unless `noZh` is set.
+// The site falls back to English when a translation is empty.
+
+import { EXTRA_LANGS, ExtraLang } from "./i18n-langs";
 
 export type FieldType =
   | "text"
@@ -16,7 +19,10 @@ export interface Field {
   name: string;
   label: string;
   type: FieldType;
+  /** Translatable: gets Bangla and Chinese versions. */
   bn?: boolean;
+  /** Translatable, but has no Chinese version (e.g. it already holds Chinese elsewhere). */
+  noZh?: boolean;
   required?: boolean;
   options?: string[];
   help?: string;
@@ -218,14 +224,20 @@ export function getCollection(key: string) {
   return COLLECTIONS.find((c) => c.key === key);
 }
 
-/** All field names that can hold data for a collection, Bangla companions included. */
+/** The translation languages a field has. */
+export function fieldLangs(f: Field): ExtraLang[] {
+  if (!f.bn) return [];
+  return EXTRA_LANGS.filter((l) => !(l === "zh" && f.noZh));
+}
+
+/** A field's name plus its translations' names (`title`, `title_bn`, `title_zh`). */
+export function fieldKeys(f: Field) {
+  return [f.name, ...fieldLangs(f).map((l) => `${f.name}_${l}`)];
+}
+
+/** All field names that can hold data for a collection, translations included. */
 export function dataKeys(c: Collection) {
-  const keys: string[] = [];
-  for (const f of c.fields) {
-    keys.push(f.name);
-    if (f.bn) keys.push(`${f.name}_bn`);
-  }
-  return keys;
+  return c.fields.flatMap(fieldKeys);
 }
 
 // ---------- Site settings ----------
@@ -240,12 +252,12 @@ export const SETTING_GROUPS = [
   { key: "contact", label: "Contact (shown publicly)" },
   { key: "social", label: "Social links" },
   { key: "seo", label: "Search & sharing" },
+  { key: "languages", label: "Languages" },
 ];
 
 export const SETTING_FIELDS: SettingField[] = [
   { group: "profile", name: "name", label: "Full name", type: "text", bn: true, required: true },
   { group: "profile", name: "short_name", label: "Short name (header)", type: "text", bn: true },
-  { group: "profile", name: "name_zh", label: "Chinese name (optional)", type: "text" },
   { group: "profile", name: "headline", label: "Headline", type: "text", bn: true },
   { group: "profile", name: "eyebrow", label: "Small line above the name", type: "text", bn: true },
   { group: "profile", name: "photo", label: "Portrait photo", type: "image" },
@@ -255,7 +267,7 @@ export const SETTING_FIELDS: SettingField[] = [
   { group: "hero", name: "intro", label: "Hero introduction", type: "textarea", bn: true },
   { group: "hero", name: "quote_zh", label: "Quote in Chinese", type: "text" },
   { group: "hero", name: "quote_pinyin", label: "Quote pinyin", type: "text" },
-  { group: "hero", name: "quote", label: "Quote translation", type: "text", bn: true },
+  { group: "hero", name: "quote", label: "Quote translation", type: "text", bn: true, noZh: true },
   { group: "hero", name: "quote_source", label: "Quote source", type: "text", bn: true },
   { group: "hero", name: "cv_url", label: "CV download link (optional)", type: "url" },
   { group: "contact", name: "email", label: "Email", type: "email" },
@@ -271,6 +283,16 @@ export const SETTING_FIELDS: SettingField[] = [
   { group: "seo", name: "seo_title", label: "Page title", type: "text" },
   { group: "seo", name: "seo_description", label: "Description", type: "textarea" },
   { group: "seo", name: "og_image", label: "Share image", type: "image" },
+  {
+    group: "languages",
+    name: "default_lang",
+    label: "Language a first-time visitor sees",
+    type: "select",
+    options: ["en", "bn", "zh"],
+    help: "en = English, bn = Bangla, zh = Chinese. Visitors can still switch with the buttons at the top.",
+  },
+  { group: "languages", name: "hide_bn", label: "Hide Bangla (remove বাংলা from the language buttons)", type: "boolean" },
+  { group: "languages", name: "hide_zh", label: "Hide Chinese (remove 中文 from the language buttons)", type: "boolean" },
 ];
 
 // ---------- Sections (order, visibility, titles) ----------

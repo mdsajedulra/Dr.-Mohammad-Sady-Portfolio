@@ -8,7 +8,7 @@ import "@fontsource/noto-serif-sc/700.css";
 import "@fontsource/noto-serif-bengali/400.css";
 import "@fontsource/noto-serif-bengali/600.css";
 import "./globals.css";
-import { getLang } from "@/lib/i18n";
+import { getLang, htmlLang } from "@/lib/i18n";
 import { getSettings, mediaUrl } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   return (
-    <html lang={lang}>
+    <html lang={htmlLang(lang)}>
       <body>{children}</body>
     </html>
   );

@@ -4,6 +4,13 @@
 
 type Row = Record<string, string | number | boolean>;
 
+/** Office address (Dec 28, 2026), shown wherever the site gives an address. */
+export const OFFICE_ADDRESS = {
+  en: "4th floor, D/15, Rising Sun Tower, Block-D, Avenue 1, Mirpur 10, Dhaka 1216, Dhaka, Bangladesh, 1216",
+  bn: "৪র্থ তলা, ডি/১৫, রাইজিং সান টাওয়ার, ব্লক-ডি, এভিনিউ ১, মিরপুর ১০, ঢাকা ১২১৬, ঢাকা, বাংলাদেশ, ১২১৬",
+  zh: "4th floor, D/15, Rising Sun Tower, Block-D, Avenue 1, Mirpur 10, Dhaka 1216, Dhaka, Bangladesh, 1216",
+};
+
 export const SEED_SETTINGS: Row = {
   name: "Dr. Mohammad Sady",
   name_bn: "ড. মোহাম্মদ সাদী",
@@ -38,8 +45,9 @@ export const SEED_SETTINGS: Row = {
   email: "",
   whatsapp: "",
   phone: "",
-  office: "Yidai Yilu Chinese Institute\nShyamoli, Mirpur Road, Dhaka",
-  office_bn: "ইদাই ইলু চাইনিজ ইনস্টিটিউট\nশ্যামলী, মিরপুর রোড, ঢাকা",
+  office: OFFICE_ADDRESS.en,
+  office_bn: OFFICE_ADDRESS.bn,
+  office_zh: OFFICE_ADDRESS.zh,
   contact_note: "For classes, translation, interpreting or speaking invitations, send a message.",
   contact_note_bn: "ক্লাস, অনুবাদ, দোভাষী বা বক্তৃতার আমন্ত্রণের জন্য বার্তা পাঠান।",
   form_enabled: true,
@@ -115,7 +123,9 @@ export const SEED_ENTRIES: Record<string, Row[]> = {
       organization: "Yidai Yilu Chinese Institute",
       organization_bn: "ইদাই ইলু চাইনিজ ইনস্টিটিউট",
       category: "Academic",
-      location: "Shyamoli, Dhaka",
+      location: OFFICE_ADDRESS.en,
+      location_bn: OFFICE_ADDRESS.bn,
+      location_zh: OFFICE_ADDRESS.zh,
       period: "2016 – Present",
       current: true,
       description: "Leads the institute's Chinese language programmes, from beginner classes to HSK preparation.",
@@ -409,4 +419,31 @@ export const SEED_ENTRIES: Record<string, Row[]> = {
     { position: "General Secretary", organization: "University Theater, Islamic University", period: "1998 – 2000" },
   ],
   gallery: [],
+};
+
+/**
+ * First Chinese wording for the main profile text. It is only a starting point: Dr. Sady can
+ * correct every line in the admin panel. Added to a database once, and only where the Chinese
+ * version of a field is still missing.
+ */
+export const ZH_DRAFT_SETTINGS: Record<string, string> = {
+  eyebrow_zh: "中文教师 · Chinese Language Educator",
+  headline_zh: "一带一路中文学院院长",
+  intro_zh:
+    "中国西南大学教育学博士。二十多年来，他在孟加拉国为学生、公务人员和各行业人士教授中文，许多学习者使用的教材也出自他手。",
+  summary_zh:
+    "一位热情、敬业的教育者，拥有26年教学经验，精通中文和英文。他擅长在不同的课堂环境中教学，从大学讲堂到学院课堂，再到在线课程。",
+  about_more_zh:
+    "他在重庆西南大学的博士研究探讨了汉字中蕴含的道德精神。如今，他在达卡领导一带一路中文学院，在多所大学任教，并为政府代表团、大学和媒体担任中孟口译。",
+  location_zh: "孟加拉国 达卡",
+  quote_source_zh: "韩愈《师说》",
+  contact_note_zh: "如需课程、翻译、口译或讲座邀请，请给我留言。",
+};
+
+/** Chinese labels for the highlight numbers, matched by their English label. */
+export const ZH_DRAFT_STATS: Record<string, string> = {
+  "Years of teaching": "年教学经验",
+  "Southwest University, China": "中国西南大学",
+  "Books published": "部出版著作",
+  Languages: "种语言",
 };

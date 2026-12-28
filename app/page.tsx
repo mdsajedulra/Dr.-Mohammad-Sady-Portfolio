@@ -5,7 +5,7 @@ import BookCover from "@/components/site/BookCover";
 import ContactForm from "@/components/site/ContactForm";
 import Mixed from "@/components/site/Mixed";
 import { bookSlug, Data, Entry, getAllPublic, getSections, getSettings, mediaUrl } from "@/lib/content";
-import { getLang, Lang, tr, ui } from "@/lib/i18n";
+import { getLang, getUi, Lang, sectionTitle, tr, UIText } from "@/lib/i18n";
 import {
   IconArrow,
   IconAward,
@@ -25,7 +25,7 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL || "";
 
 export default async function Home() {
   const [settings, sections, all, lang] = await Promise.all([getSettings(), getSections(), getAllPublic(), getLang()]);
-  const t = ui(lang);
+  const t = await getUi(lang);
   const present = new Set(Object.keys(all).filter((k) => all[k]?.length));
   const s = settings;
 
@@ -36,8 +36,9 @@ export default async function Home() {
   let n = 0;
   const blocks = visible.map((sec) => {
     n += 1;
-    const title = lang === "bn" ? sec.title_bn || sec.title : sec.title;
-    const props = { title, zh: sec.title_zh, index: n, lang, s, items: all[sec.key] || [], t };
+    const title = sectionTitle(sec, lang);
+    // The small Chinese label above each heading would only repeat the heading in Chinese.
+    const props = { title, zh: lang === "zh" ? "" : sec.title_zh, index: n, lang, s, items: all[sec.key] || [], t };
     switch (sec.key) {
       case "about":
         return <About key={sec.key} {...props} />;
@@ -82,7 +83,7 @@ export default async function Home() {
   };
 
   return (
-    <Shell settings={s} sections={sections} lang={lang} present={present}>
+    <Shell settings={s} sections={sections} lang={lang} t={t} present={present}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Hero s={s} lang={lang} stats={all.stats || []} t={t} hasBooks={present.has("books")} />
       <main>{blocks}</main>
@@ -99,7 +100,7 @@ type SectionProps = {
   lang: Lang;
   s: Data;
   items: Entry[];
-  t: ReturnType<typeof ui>;
+  t: UIText;
 };
 
 function Wrap({
@@ -135,7 +136,7 @@ function Hero({
   s: Data;
   lang: Lang;
   stats: Entry[];
-  t: ReturnType<typeof ui>;
+  t: UIText;
   hasBooks: boolean;
 }) {
   const photo = mediaUrl(s.photo);
@@ -165,7 +166,11 @@ function Hero({
           <h1 className="mt-6 font-serif text-[3.2rem] font-semibold leading-[0.98] tracking-tight text-ink sm:text-6xl md:text-7xl">
             {name}
           </h1>
-          {s.name_zh ? <p lang="zh-Hans" className="zh mt-3 text-2xl tracking-[0.3em] text-gold">{String(s.name_zh)}</p> : null}
+          {lang === "zh" ? (
+            s.name_zh && s.name ? <p className="mt-3 font-serif text-2xl text-gold">{String(s.name)}</p> : null
+          ) : s.name_zh ? (
+            <p lang="zh-Hans" className="zh mt-3 text-2xl tracking-[0.3em] text-gold">{String(s.name_zh)}</p>
+          ) : null}
           {s.headline ? <p className="mt-5 font-serif text-2xl italic text-ink-2">{tr(s, "headline", lang)}</p> : null}
           {s.intro ? <p className="mt-6 max-w-xl text-[1.05rem] leading-relaxed text-ink-2">{tr(s, "intro", lang)}</p> : null}
           <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -230,7 +235,7 @@ function Hero({
           <div className="mx-auto flex max-w-4xl flex-col items-center px-5 py-14 text-center">
             <p lang="zh-Hans" className="zh text-3xl tracking-[0.18em] text-ink md:text-4xl">{String(s.quote_zh)}</p>
             {s.quote_pinyin ? <p className="mt-4 font-serif text-lg italic text-gold">{String(s.quote_pinyin)}</p> : null}
-            {s.quote ? <p className="mt-3 max-w-2xl text-ink-2">{tr(s, "quote", lang)}</p> : null}
+            {s.quote && lang !== "zh" ? <p className="mt-3 max-w-2xl text-ink-2">{tr(s, "quote", lang)}</p> : null}
             {s.quote_source ? <p className="mt-2 text-xs uppercase tracking-[0.25em] text-muted">{tr(s, "quote_source", lang)}</p> : null}
           </div>
         </div>

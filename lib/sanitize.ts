@@ -1,4 +1,4 @@
-import { Collection, Field, SETTING_FIELDS, dataKeys } from "./schema";
+import { Collection, Field, SETTING_FIELDS, dataKeys, fieldKeys } from "./schema";
 
 const MAX = 10000;
 
@@ -26,8 +26,7 @@ function clean(field: Field | undefined, v: unknown): unknown {
 }
 
 function fieldFor(fields: Field[], key: string) {
-  const base = key.endsWith("_bn") ? key.slice(0, -3) : key;
-  return fields.find((f) => f.name === base);
+  return fields.find((f) => f.name === key) || fields.find((f) => fieldKeys(f).includes(key));
 }
 
 /** Keeps only fields the collection knows, coerced to the right type. */
@@ -41,11 +40,7 @@ export function cleanEntry(c: Collection, input: Record<string, unknown>) {
 }
 
 export function cleanSettings(input: Record<string, unknown>) {
-  const keys: string[] = [];
-  for (const f of SETTING_FIELDS) {
-    keys.push(f.name);
-    if (f.bn) keys.push(`${f.name}_bn`);
-  }
+  const keys = SETTING_FIELDS.flatMap(fieldKeys);
   const out: Record<string, unknown> = {};
   for (const k of keys) {
     if (!(k in input)) continue;

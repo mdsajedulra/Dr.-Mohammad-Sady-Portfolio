@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { db, parseJson } from "./db";
 import { DEFAULT_SECTIONS, SectionConfig } from "./schema";
 
@@ -10,12 +11,19 @@ export interface Entry {
   visible: boolean;
 }
 
-export async function getSettings(): Promise<Data> {
+export const getSettings = cache(async (): Promise<Data> => {
   const p = await db();
   const [rows] = await p.query("SELECT v FROM settings WHERE k = 'site'");
   const r = (rows as { v: unknown }[])[0];
   return parseJson<Data>(r?.v, {});
-}
+});
+
+/** Interface text the admin has changed, by language: { en: {...}, bn: {...}, zh: {...} }. */
+export const getUiText = cache(async (): Promise<Record<string, Record<string, string>>> => {
+  const p = await db();
+  const [rows] = await p.query("SELECT v FROM settings WHERE k = 'ui_text'");
+  return parseJson<Record<string, Record<string, string>>>((rows as { v: unknown }[])[0]?.v, {});
+});
 
 export async function getSections(): Promise<SectionConfig[]> {
   const p = await db();

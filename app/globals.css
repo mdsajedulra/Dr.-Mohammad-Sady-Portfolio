@@ -36,6 +36,15 @@ html[lang="bn"] body {
   font-family: "Noto Serif Bengali", "Inter Variable", "Noto Serif SC", system-ui, sans-serif;
 }
 
+html[lang="zh-Hans"] body {
+  font-family: "Inter Variable", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Serif SC", system-ui, sans-serif;
+}
+
+/* Chinese headings read better in the Chinese serif than in the Latin display face */
+html[lang="zh-Hans"] .font-serif {
+  font-family: "Noto Serif SC", "Cormorant Garamond", serif;
+}
+
 @layer components {
 /* soft rice-paper texture */
 .paper-texture {

@@ -1,97 +1,74 @@
 import { cookies } from "next/headers";
+import { cache } from "react";
+import { getSettings, getUiText } from "./content";
+import { uiFrom, type UIText } from "./ui-text";
 
-export type Lang = "en" | "bn";
+import { EXTRA_LANGS, LANG_CODES, LANG_INFO, Lang, isLang } from "./i18n-langs";
 
-export async function getLang(): Promise<Lang> {
-  const jar = await cookies();
-  return jar.get("lang")?.value === "bn" ? "bn" : "en";
+export { EXTRA_LANGS, LANG_CODES, LANG_INFO, isLang };
+export type { Lang, ExtraLang } from "./i18n-langs";
+
+export function htmlLang(lang: Lang) {
+  return LANG_INFO[lang]?.htmlLang || "en";
 }
 
-/** Returns the Bangla value of a field when the site is in Bangla and one exists. */
+type Settings = Record<string, unknown>;
+
+/** Languages switched on in the admin panel (English is always on). */
+export function enabledLangs(s: Settings): Lang[] {
+  return LANG_CODES.filter((c) => c === "en" || !s[`hide_${c}`]);
+}
+
+async function loadSettings(): Promise<Settings> {
+  try {
+    return await getSettings();
+  } catch {
+    return {};
+  }
+}
+
+/** The visitor's language: their choice if it is switched on, else the site's default. */
+export const getLang = cache(async (): Promise<Lang> => {
+  const jar = await cookies();
+  const s = await loadSettings();
+  const on = enabledLangs(s);
+  const picked = jar.get("lang")?.value;
+  if (isLang(picked) && on.includes(picked)) return picked;
+  const def = s.default_lang;
+  if (isLang(def) && on.includes(def)) return def;
+  return "en";
+});
+
+/** Returns the field in the visitor's language when that version exists, else the English one. */
 export function tr(data: Record<string, unknown> | undefined, field: string, lang: Lang): string {
   if (!data) return "";
-  if (lang === "bn") {
-    const bn = data[`${field}_bn`];
-    if (typeof bn === "string" && bn.trim()) return bn;
+  if (lang !== "en") {
+    const v = data[`${field}_${lang}`];
+    if (typeof v === "string" && v.trim()) return v;
   }
   const v = data[field];
   return v == null ? "" : String(v);
 }
 
-const UI = {
-  en: {
-    contact: "Contact",
-    viewBooks: "View publications",
-    getInTouch: "Get in touch",
-    present: "Present",
-    academic: "Teaching & Academic",
-    professional: "Interpreting & Professional",
-    isbn: "ISBN",
-    published: "Published",
-    publisher: "Publisher",
-    level: "Level",
-    pages: "Pages",
-    details: "Details",
-    buy: "Buy this book",
-    allBooks: "All publications",
-    backHome: "Back to home",
-    email: "Email",
-    whatsapp: "WhatsApp",
-    phone: "Phone",
-    office: "Office",
-    yourName: "Your name",
-    yourEmail: "Email",
-    yourPhone: "Phone or WhatsApp",
-    subject: "Subject",
-    message: "Message",
-    send: "Send message",
-    sending: "Sending…",
-    sent: "Thank you. Your message has been sent.",
-    failed: "Sorry, the message could not be sent. Please try again.",
-    downloadCv: "Download CV",
-    menu: "Menu",
-    thesis: "Thesis",
-    rights: "All rights reserved.",
-    otherBooks: "More publications",
-  },
-  bn: {
-    contact: "যোগাযোগ",
-    viewBooks: "প্রকাশনা দেখুন",
-    getInTouch: "যোগাযোগ করুন",
-    present: "বর্তমান",
-    academic: "শিক্ষকতা ও একাডেমিক",
-    professional: "দোভাষী ও পেশাগত",
-    isbn: "ISBN",
-    published: "প্রকাশকাল",
-    publisher: "প্রকাশক",
-    level: "স্তর",
-    pages: "পৃষ্ঠা",
-    details: "বিস্তারিত",
-    buy: "বইটি কিনুন",
-    allBooks: "সব প্রকাশনা",
-    backHome: "হোমে ফিরুন",
-    email: "ইমেইল",
-    whatsapp: "হোয়াটসঅ্যাপ",
-    phone: "ফোন",
-    office: "অফিস",
-    yourName: "আপনার নাম",
-    yourEmail: "ইমেইল",
-    yourPhone: "ফোন বা হোয়াটসঅ্যাপ",
-    subject: "বিষয়",
-    message: "বার্তা",
-    send: "বার্তা পাঠান",
-    sending: "পাঠানো হচ্ছে…",
-    sent: "ধন্যবাদ। আপনার বার্তা পাঠানো হয়েছে।",
-    failed: "দুঃখিত, বার্তা পাঠানো যায়নি। আবার চেষ্টা করুন।",
-    downloadCv: "সিভি ডাউনলোড",
-    menu: "মেনু",
-    thesis: "থিসিস",
-    rights: "সর্বস্বত্ব সংরক্ষিত।",
-    otherBooks: "আরও প্রকাশনা",
-  },
-} as const;
+/** A section heading in the visitor's language. */
+export function sectionTitle(sec: { title: string; title_bn?: string; title_zh?: string } | undefined, lang: Lang, fallback = "") {
+  if (!sec) return fallback;
+  if (lang === "bn") return sec.title_bn || sec.title || fallback;
+  if (lang === "zh") return sec.title_zh || sec.title || fallback;
+  return sec.title || fallback;
+}
 
-export type UIKey = keyof typeof UI.en;
-export function ui(lang: Lang) {
-  return UI[lang];
+export { DEFAULT_UI, UI_KEYS, UI_LABELS, uiFrom } from "./ui-text";
+export type { UIKey, UIText } from "./ui-text";
+
+export const getUiOverrides = cache(async (): Promise<unknown> => {
+  try {
+    return await getUiText();
+  } catch {
+    return {};
+  }
+});
+
+export async function getUi(lang: Lang): Promise<UIText> {
+  return uiFrom(lang, await getUiOverrides());
 }

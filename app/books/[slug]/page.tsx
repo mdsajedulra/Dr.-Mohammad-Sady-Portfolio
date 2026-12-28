@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Shell from "@/components/site/Shell";
 import BookCover from "@/components/site/BookCover";
 import { bookSlug, getAllPublic, getSections, getSettings, mediaUrl } from "@/lib/content";
-import { getLang, tr, ui } from "@/lib/i18n";
+import { getLang, getUi, sectionTitle, tr } from "@/lib/i18n";
 import { IconArrow, IconExternal } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +33,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
   const [{ all, books, i }, settings, sections, lang] = await Promise.all([load(slug), getSettings(), getSections(), getLang()]);
   const b = books[i];
   if (!b) notFound();
-  const t = ui(lang);
+  const t = await getUi(lang);
   const present = new Set(Object.keys(all).filter((k) => all[k]?.length));
   const meta = [
     { k: t.isbn, v: b.data.isbn },
@@ -55,7 +55,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
   };
 
   return (
-    <Shell settings={settings} sections={sections} lang={lang} present={present}>
+    <Shell settings={settings} sections={sections} lang={lang} t={t} present={present}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <main className="paper-texture">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-14 md:grid-cols-[360px_1fr] md:px-8 md:py-20">

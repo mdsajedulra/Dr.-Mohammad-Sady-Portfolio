@@ -1,6 +1,6 @@
 # Dr. Mohammad Sady · Portfolio
 
-A bilingual (English / বাংলা) portfolio website for Dr. Mohammad Sady, Chinese language educator and
+A three-language (English / বাংলা / 中文) portfolio website for Dr. Mohammad Sady, Chinese language educator and
 Principal of Yidai Yilu Chinese Institute, with an admin panel for editing everything on the site.
 
 **Stack:** Next.js 16 (App Router, TypeScript), Tailwind CSS 4, MySQL (`mysql2`), self-hosted fonts.
@@ -9,8 +9,10 @@ Principal of Yidai Yilu Chinese Institute, with an admin panel for editing every
 
 - **Public site:** hero with portrait and highlights, about, education timeline, teaching and professional
   experience, publications (each book has its own page), translation works, interpreting and guiding,
-  training, languages, awards, organizational roles, gallery and a contact form. English and Bangla
-  switch from the header; any Bangla field left empty falls back to English.
+  training, languages, awards, organizational roles, gallery and a contact form. English, Bangla
+  and Chinese switch from the header; any Bangla or Chinese field left empty falls back to English.
+  Buttons and labels in all three languages are edited under **Site text** in the admin panel, and
+  Bangla or Chinese can be hidden, or made the default, under **Profile & settings → Languages**.
 - **Admin panel** at `/admin`: profile and contact settings, section order / headings / visibility,
   every list on the site (add, edit, hide, reorder, delete), image uploads (stored in the database),
   and the contact-form inbox.

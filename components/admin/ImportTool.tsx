@@ -3,7 +3,7 @@
 import Papa from "papaparse";
 import { useMemo, useState } from "react";
 import { Btn, PageHead, api } from "./ui";
-import { COLLECTIONS, dataKeys } from "@/lib/schema";
+import { COLLECTIONS, dataKeys, fieldKeys, fieldLangs } from "@/lib/schema";
 
 type Row = Record<string, unknown>;
 
@@ -29,10 +29,15 @@ export default function ImportTool({ initialCollection }: { initialCollection: s
     for (const k of [...dataKeys(c), "visible"]) m.set(norm(k), k);
     for (const f of c.fields) {
       m.set(norm(f.label), f.name);
-      if (f.bn) {
+      if (fieldLangs(f).includes("bn")) {
         m.set(norm(`${f.label} bn`), `${f.name}_bn`);
         m.set(norm(`${f.label} bangla`), `${f.name}_bn`);
         m.set(norm(`${f.name} bangla`), `${f.name}_bn`);
+      }
+      if (fieldLangs(f).includes("zh")) {
+        m.set(norm(`${f.label} zh`), `${f.name}_zh`);
+        m.set(norm(`${f.label} chinese`), `${f.name}_zh`);
+        m.set(norm(`${f.name} chinese`), `${f.name}_zh`);
       }
     }
     return m;
@@ -92,7 +97,7 @@ export default function ImportTool({ initialCollection }: { initialCollection: s
     }
   }
 
-  const cols = importable.flatMap((f) => (f.bn ? [f.name, `${f.name}_bn`] : [f.name]));
+  const cols = importable.flatMap(fieldKeys);
   const previewCols = cols.filter((k) => parsed.rows.some((r) => r[k] !== undefined && r[k] !== ""));
 
   return (
@@ -124,7 +129,8 @@ export default function ImportTool({ initialCollection }: { initialCollection: s
             <p className="font-semibold text-ink">Columns</p>
             <p className="mt-1 break-words font-mono">{[...cols, "visible"].join(", ")}</p>
             <p className="mt-2">
-              Columns ending in <span className="font-mono">_bn</span> are the Bangla versions. Rows are matched by{" "}
+              Columns ending in <span className="font-mono">_bn</span> are the Bangla versions and{" "}
+              <span className="font-mono">_zh</span> the Chinese ones. Rows are matched by{" "}
               <span className="font-mono">{c.matchField}</span> when updating. Images are added later from the editor.
             </p>
           </div>
